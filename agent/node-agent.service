@@ -1,0 +1,22 @@
+[Unit]
+Description=Cloud Platform Node Agent
+Documentation=https://github.com/mycloud/node-agent
+After=network-online.target libvirtd.service
+Wants=network-online.target
+Requires=libvirtd.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/node-agent.env
+ExecStart=/usr/local/bin/node-agent
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+# Security hardening
+NoNewPrivileges=false
+ProtectSystem=false
+ReadWritePaths=/var/lib/libvirt /tmp
+
+[Install]
+WantedBy=multi-user.target
