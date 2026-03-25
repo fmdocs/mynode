@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloud-platform-db
+    environment:
+      POSTGRES_USER: cloudadmin
+      POSTGRES_PASSWORD: cloudpass123
+      POSTGRES_DB: cloud_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudadmin -d cloud_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: cloud-platform-server
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: cloudadmin
+      DATABASE_PASSWORD: cloudpass123
+      DATABASE_NAME: cloud_platform
+      PORT: 3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
